@@ -1,6 +1,10 @@
 import React from 'react';
+import { t, setLanguage } from '../locales/i18n';
 
 export const Header = ({ title, language, onLanguageChange, theme, onThemeChange }) => {
+  // Ensure language is synced
+  setLanguage(language);
+  
   return (
     <header style={headerStyle(theme)}>
       <div className="header-content">
@@ -18,7 +22,7 @@ export const Header = ({ title, language, onLanguageChange, theme, onThemeChange
             onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
             style={buttonStyle(theme)}
           >
-            {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+            {theme === 'dark' ? '☀️ ' + t('labels.light') : '🌙 ' + t('labels.dark')}
           </button>
         </div>
       </div>
@@ -38,8 +42,8 @@ export const DataManagementCard = ({ title, children, theme }) => {
 export const NetworkStatusBanner = ({ isOnline, quality, theme }) => {
   if (isOnline && quality === 'good') return null;
 
-  let message = 'Network Unstable';
-  if (!isOnline) message = 'No Internet Connection - Checking every 20 seconds...';
+  let message = t('messages.network_unstable');
+  if (!isOnline) message = t('messages.no_internet');
 
   return (
     <div style={bannerStyle(!isOnline, theme)}>

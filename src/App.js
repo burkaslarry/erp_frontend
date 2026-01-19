@@ -10,7 +10,6 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8009';
 function App() {
   const [language, setLanguageState] = useLocalStorage('language', 'en');
   const [theme, setTheme] = useLocalStorage('theme', 'light');
-  const [translations, setTranslations] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [calculationResults, setCalculationResults] = useState(null);
@@ -18,39 +17,23 @@ function App() {
   const [successMessage, setSuccessMessage] = useState(null);
   const { isOnline, connectionQuality } = useNetworkStatus(20000);
 
-  // Load translations on startup
+  // Initialize translations on startup
   useEffect(() => {
-    const loadTranslations = async () => {
-      try {
-        const response = await axios.get(`${API_BASE_URL}/translations/en`);
-        const translations = { en: response.data };
-        
-        const zhResponse = await axios.get(`${API_BASE_URL}/translations/zh-TW`);
-        translations['zh-TW'] = zhResponse.data;
-        
-        initTranslations(translations);
-        setTranslations(translations);
-        setLanguageState(language);
-        setLanguage(language);
-      } catch (err) {
-        console.error('Failed to load translations:', err);
-        // Fallback translations
-        initTranslations({ en: {}, 'zh-TW': {} });
-        setTranslations({ en: {}, 'zh-TW': {} });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadTranslations();
+    initTranslations();
+    setLanguage(language);
+    setLoading(false);
   }, []);
 
   // Update language when it changes
   useEffect(() => {
-    if (translations) {
-      setLanguage(language);
-    }
-  }, [language, translations]);
+    setLanguage(language);
+  }, [language]);
+
+  // Force re-render by using language in render
+  const getTranslation = (key) => {
+    setLanguage(language);
+    return t(key);
+  };
 
   const handleLanguageChange = (newLang) => {
     setLanguageState(newLang);
@@ -98,7 +81,7 @@ function App() {
       });
 
       setUploadedFile(file.name);
-      setSuccessMessage('File Uploaded Successfully');
+      setSuccessMessage(t('messages.file_uploaded_success'));
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Upload failed');
@@ -115,7 +98,7 @@ function App() {
     try {
       const response = await axios.post(`${API_BASE_URL}/calculate/commission`);
       setCalculationResults(response.data.results);
-      setSuccessMessage('Calculation Complete');
+      setSuccessMessage(t('messages.calculation_unavailable'));
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
       setError('Calculation failed');
@@ -168,7 +151,7 @@ function App() {
     <div style={{ backgroundColor: bgColor, color: textColor, minHeight: '100vh' }}>
       <NetworkStatusBanner isOnline={isOnline} quality={connectionQuality} theme={theme} />
       <Header 
-        title="Payroll & Commission Manager"
+        title={getTranslation('titles.app_title')}
         language={language}
         onLanguageChange={handleLanguageChange}
         theme={theme}
@@ -179,27 +162,27 @@ function App() {
         {error && <div style={alertStyle('error')}>{error}</div>}
         {successMessage && <div style={alertStyle('success')}>{successMessage}</div>}
 
-        <DataManagementCard title="Data Management" theme={theme}>
+        <DataManagementCard title={getTranslation('titles.data_management')} theme={theme}>
           <div style={actionGroupStyle}>
             <button 
               onClick={() => handleDownloadTemplate('A')}
               style={buttonStyle(theme, false)}
               disabled={!isOnline}
             >
-              {t('buttons.download_template')} A
+              {getTranslation('buttons.download_template')} A
             </button>
             <button 
               onClick={() => handleDownloadTemplate('B')}
               style={buttonStyle(theme, false)}
               disabled={!isOnline}
             >
-              {t('buttons.download_template')} B
+              {getTranslation('buttons.download_template')} B
             </button>
           </div>
           
           <div style={actionGroupStyle}>
             <label style={labelStyle}>
-              {t('buttons.upload_file')}:
+              {getTranslation('buttons.upload_file')}:
               <input 
                 type="file" 
                 accept=".csv"
@@ -212,25 +195,25 @@ function App() {
           </div>
         </DataManagementCard>
 
-        <DataManagementCard title="Calculations" theme={theme}>
+        <DataManagementCard title={getTranslation('titles.calculations')} theme={theme}>
           <div style={actionGroupStyle}>
             <button 
               onClick={handleCalculateCommission}
               style={buttonStyle(theme, !uploadedFile || !isOnline)}
               disabled={!uploadedFile || !isOnline}
             >
-              {t('buttons.calculate_commission')}
+              {getTranslation('buttons.calculate_commission')}
             </button>
           </div>
         </DataManagementCard>
 
         {calculationResults && (
-          <DataManagementCard title="Results" theme={theme}>
+          <DataManagementCard title={getTranslation('titles.results')} theme={theme}>
             <button 
               onClick={handleDownloadResults}
               style={buttonStyle(theme, false)}
             >
-              {t('buttons.download_results')}
+              {getTranslation('buttons.download_results')}
             </button>
             <div style={{ marginTop: '15px', maxHeight: '300px', overflowY: 'auto' }}>
               <pre style={{ fontSize: '12px' }}>
