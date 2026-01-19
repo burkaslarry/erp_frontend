@@ -13,7 +13,7 @@ const localTranslations = {
       "upload_file": "Upload File",
       "calculate_commission": "Calculate Commission",
       "calculate_tax": "Calculate Tax",
-      "download_results": "Download Results"
+      "download_results": "Download Result Spreadsheet"
     },
     "messages": {
       "file_uploaded_success": "File Uploaded Successfully",
@@ -55,7 +55,7 @@ const localTranslations = {
       "upload_file": "上傳文件",
       "calculate_commission": "計算佣金",
       "calculate_tax": "計算薪資稅",
-      "download_results": "下載結果"
+      "download_results": "下載試算表"
     },
     "messages": {
       "file_uploaded_success": "文件上傳成功",

@@ -106,6 +106,23 @@ function App() {
     }
   };
 
+  const handleCalculateTax = async () => {
+    if (!uploadedFile) {
+      setError('Please upload a file first');
+      return;
+    }
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/calculate/tax`);
+      setCalculationResults(response.data.results);
+      setSuccessMessage('Tax calculation completed successfully');
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      setError('Tax calculation failed');
+      setTimeout(() => setError(null), 3000);
+    }
+  };
+
   const handleDownloadResults = async () => {
     if (!calculationResults) {
       setError('No results to download');
@@ -203,6 +220,13 @@ function App() {
               disabled={!uploadedFile || !isOnline}
             >
               {getTranslation('buttons.calculate_commission')}
+            </button>
+            <button 
+              onClick={handleCalculateTax}
+              style={buttonStyle(theme, !uploadedFile || !isOnline)}
+              disabled={!uploadedFile || !isOnline}
+            >
+              {getTranslation('buttons.calculate_tax')}
             </button>
           </div>
         </DataManagementCard>
